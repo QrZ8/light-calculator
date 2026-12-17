@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор подъездного света</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --row-alt: #f8fafc;
+            --total-bg: #eff6ff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+
+        select, input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+            color: var(--text);
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .summary-box {
+            background: var(--total-bg);
+            border-left: 4px solid var(--primary);
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        @media (min-width: 840px) {
+            table { display: table; }
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--row-alt);
+        }
+
+        tr.total-row {
+            background-color: var(--total-bg);
+            font-weight: 700;
+            border-top: 2px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-bar">
+        <h1 id="appTitle">Калькулятор подъездного света в Доме</h1>
+        <select id="langSelect" onchange="onLangChange()" style="width: auto; font-weight: 600;">
+            <option value="ru" selected>🇷🇺 Русский</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="ko">🇰🇷 한국어</option>
+        </select>
+    </div>
+
+    <div class="grid">
+        <div class="field">
+            <label for="citySelect" id="lblCity">Город и географическая широта</label>
+            <select id="citySelect" onchange="calculate()">
+                <optgroup label="Северное полушарие (Арктика → Экватор)">
+                    <option value="78.2">Шпицберген / о. Элсмир / мыс Челюскин (78.2° с.ш.)</option>
+                    <option value="68.9">Мурманск / Тромсё / Уткиагвик (68.9° с.ш.)</option>
+                    <option value="64.5">Архангельск / Рейкьявик / Фэрбанкс (64.5° с.ш.)</option>
+                    <option value="59.9">Санкт-Петербург / Осло / Анкоридж (59.9° с.ш.)</option>
+                    <option value="56.8">Екатеринбург / Копенгаген / Ситка (56.8° с.ш.)</option>
+                    <option value="55.8">Москва / Казань / Глазго (55.8° с.ш.)</option>
+                    <option value="55.0">Новосибирск / Омск / Ньюкасл (55.0° с.ш.)</option>
+                    <option value="53.3" selected>Барнаул / Гамбург / Эдмонтон (53.3° с.ш.)</option>
+                    <option value="51.7">Воронеж / Лондон / Калгари (51.7° с.ш.)</option>
+                    <option value="47.2">Ростов-на-Дону / Париж / Сиэтл (47.2° с.ш.)</option>
+                    <option value="45.0">Краснодар / Милан / Монреаль (45.0° с.ш.)</option>
+                    <option value="43.6">Сочи / Владивосток / Торонто (43.6° с.ш.)</option>
+                    <option value="35.7">Токио / Тегеран / Лос-Анджелес (35.7° с.ш.)</option>
+                    <option value="30.0">Каир / Шанхай / Новый Орлеан (30.0° с.ш.)</option>
+                    <option value="19.4">Мехико / Мумбаи / Дакар (19.4° с.ш.)</option>
+                </optgroup>
+                <optgroup label="Экватор">
+                    <option value="1.3">Сингапур / Найроби / Кито (0°–1.3°)</option>
+                </optgroup>
+                <optgroup label="Южное полушарие (Экватор → Антарктида)">
+                    <option value="-12.0">Лима / Дарвин / Луанда (12.0° ю.ш.)</option>
+                    <option value="-23.5">Сан-Паулу / Виндхук / Алис-Спрингс (23.5° ю.ш.)</option>
+                    <option value="-33.9">Кейптаун / Сидней / Сантьяго (33.9° ю.ш.)</option>
+                    <option value="-41.3">Веллингтон / Пуэрто-Монт / Барилоче (41.3° ю.ш.)</option>
+                    <option value="-54.8">Ушуая / Пунта-Аренас / о. Южная Георгия (54.8° ю.ш.)</option>
+                    <option value="-64.8">Антарктида (ст. Восток / Беллинсгаузен / Мак-Мердо, 64.8°–78° ю.ш.)</option>
+                </optgroup>
+            </select>
+            <span class="hint" id="hintCity">Влияет на длительность ночи по месяцам</span>
+        </div>
+
+        <div class="field">
+            <label for="lampType" id="lblType">Тип лампы</label>
+            <select id="lampType" onchange="onTypeChange()">
+                <option value="led" id="optLed" selected>Светодиодная (LED)</option>
+                <option value="halogen" id="optHal">Галогенная</option>
+                <option value="incandescent" id="optInc">Лампа накаливания</option>
+            </select>
+            <span class="hint" id="lampHint">Экономичная: обычно 3–30 Вт</span>
+        </div>
+
+        <div class="field">
+            <label for="watts" id="lblWatts">Мощность 1 лампы (Вт)</label>
+            <input type="number" id="watts" value="30" min="0.5" max="2000" step="0.5" oninput="calculate()">
+            <span class="hint" id="hintWatts">Фактическое потребление лампы</span>
+        </div>
+
+        <div class="field">
+            <label for="count" id="lblCount">Количество ламп (шт.)</label>
+            <input type="number" id="count" value="5" min="1" max="1000" step="1" oninput="calculate()">
+            <span class="hint" id="hintCount">В таблице сравнение: 1 шт. и ваш ввод</span>
+        </div>
+
+        <div class="field">
+            <label for="currency" id="lblCurr">Валюта расчета</label>
+            <select id="currency" onchange="onCurrencyChange()">
+                <option value="RUB" selected>Рубль (₽)</option>
+                <option value="USD">Доллар США ($)</option>
+                <option value="EUR">Евро (€)</option>
+                <option value="CNY">Китайский юань (¥)</option>
+            </select>
+            <span class="hint" id="hintCurr">Подставляет типовой тариф</span>
+        </div>
+
+        <div class="field">
+            <label for="tariff" id="tariffLabel">Стоимость 1 кВт·ч (₽)</label>
+            <input type="number" id="tariff" value="6" min="0.01" max="1000" step="0.01" oninput="calculate()">
+            <span class="hint" id="hintTariff">Тариф на электроэнергию</span>
+        </div>
+
+        <div class="field">
+            <label for="apartments" id="lblApts">Количество квартир (шт.)</label>
+            <input type="number" id="apartments" value="36" min="1" max="10000" step="1" oninput="calculate()">
+            <span class="hint" id="hintApts">Для расчета доли на 1 квартиру</span>
+        </div>
+    </div>
+
+    <div class="summary-box" id="summaryText"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th id="thMonth">Месяц</th>
+                <th id="thDays">Дней</th>
+                <th id="thNight">Ночь (ч/сут)</th>
+                <th id="thSingleKwh">1 лампа (кВт·ч)</th>
+                <th id="singleCostHeader">1 лампа (₽)</th>
+                <th id="multiKwhHeader">5 ламп (кВт·ч)</th>
+                <th id="multiCostHeader">5 ламп (₽)</th>
+                <th id="thAptCost">Цена для 1-й Квартиры</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const MONTHS_BASE = [
+        { days: 31, dayOfYear: 15 }, { days: 28, dayOfYear: 45 },
+        { days: 31, dayOfYear: 74 }, { days: 30, dayOfYear: 105 },
+        { days: 31, dayOfYear: 135 }, { days: 30, dayOfYear: 166 },
+        { days: 31, dayOfYear: 196 }, { days: 31, dayOfYear: 227 },
+        { days: 30, dayOfYear: 258 }, { days: 31, dayOfYear: 288 },
+        { days: 30, dayOfYear: 319 }, { days: 31, dayOfYear: 349 }
+    ];
+
+    const CURRENCY_CONFIG = {
+        RUB: { symbol: "₽", defaultTariff: 6.00 },
+        USD: { symbol: "$", defaultTariff: 0.16 },
+        EUR: { symbol: "€", defaultTariff: 0.28 },
+        CNY: { symbol: "¥", defaultTariff: 0.55 }
+    };
+
+    const I18N = {
+        ru: {
+            title: "Калькулятор подъездного света",
+            lblCity: "Город и географическая широта", hintCity: "Влияет на длительность ночи по месяцам",
+            lblType: "Тип лампы", optLed: "Светодиодная (LED)", optHal: "Галогенная", optInc: "Лампа накаливания",
+            hintLed: "Экономичная: обычно 3–30 Вт", hintHal: "Галогенная: обычно 20–70 Вт", hintInc: "Лампа накаливания: обычно 40–100 Вт",
+            lblWatts: "Мощность 1 лампы (Вт)", hintWatts: "Фактическое потребление лампы",
+            lblCount: "Количество ламп (шт.)", hintCount: "В таблице сравнение: 1 шт. и ваш ввод",
+            lblCurr: "Валюта расчета", hintCurr: "Подставляет типовой тариф",
+            tariffLbl: (s) => `Стоимость 1 кВт·ч (${s})`, hintTariff: "Тариф на электроэнергию",
+            lblApts: "Количество квартир (шт.)", hintApts: "Для расчета доли на 1 квартиру",
+            thMonth: "Месяц", thDays: "Дней", thNight: "Ночь (ч/сут)",
+            thSingleKwh: "1 лампа (кВт·ч)", thSingleCost: (s) => `1 лампа (${s})`,
+            thMultiKwh: (c) => `${c} ламп (кВт·ч)`, thMultiCost: (c, s) => `${c} ламп (${s})`,
+            thAptCost: "Цена для 1-й Квартиры", totalYear: "ИТОГО ЗА ГОД", avgShort: "ср.",
+            months: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+            summary: (city, w, k1, c1, cnt, km, cm, apts, ca, sym) => `
+                <strong>Регион:</strong> ${city}<br>
+                <strong>1 лампа (${w} Вт):</strong> за год <strong>${k1} кВт·ч</strong> (${c1} ${sym})<br>
+                <strong>${cnt} ламп:</strong> за год <strong>${km} кВт·ч</strong> (${cm} ${sym}), в среднем <strong>${(cm/12).toFixed(2)} ${sym}/мес</strong><br>
+                <strong>На 1 квартиру (из ${apts}):</strong> за год <strong>${ca} ${sym}</strong>, в среднем <strong>${(ca/12).toFixed(2)} ${sym}/мес</strong>`
+        },
+        en: {
+            title: "Hallway Lighting Calculator",
+            lblCity: "City & Latitude", hintCity: "Determines night duration by month",
+            lblType: "Bulb Type", optLed: "LED Bulb", optHal: "Halogen", optInc: "Incandescent",
+            hintLed: "Energy-saving: usually 3–30 W", hintHal: "Halogen: usually 20–70 W", hintInc: "Incandescent: usually 40–100 W",
+            lblWatts: "Power per Bulb (W)", hintWatts: "Actual power consumption",
+            lblCount: "Number of Bulbs", hintCount: "Compares 1 bulb vs total count",
+            lblCurr: "Currency", hintCurr: "Sets typical regional rate",
+            tariffLbl: (s) => `Rate per kWh (${s})`, hintTariff: "Electricity tariff",
+            lblApts: "Number of Apartments", hintApts: "Splits total cost per apartment",
+            thMonth: "Month", thDays: "Days", thNight: "Night (h/day)",
+            thSingleKwh: "1 Bulb (kWh)", thSingleCost: (s) => `1 Bulb (${s})`,
+            thMultiKwh: (c) => `${c} Bulbs (kWh)`, thMultiCost: (c, s) => `${c} Bulbs (${s})`,
+            thAptCost: "Cost per 1 Apt", totalYear: "YEARLY TOTAL", avgShort: "avg",
+            months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+            summary: (city, w, k1, c1, cnt, km, cm, apts, ca, sym) => `
+                <strong>Region:</strong> ${city}<br>
+                <strong>1 bulb (${w} W):</strong> yearly <strong>${k1} kWh</strong> (${sym}${c1})<br>
+                <strong>${cnt} bulbs:</strong> yearly <strong>${km} kWh</strong> (${sym}${cm}), avg <strong>${sym}${(cm/12).toFixed(2)}/mo</strong><br>
+                <strong>Per 1 apartment (of ${apts}):</strong> yearly <strong>${sym}${ca}</strong>, avg <strong>${sym}${(ca/12).toFixed(2)}/mo</strong>`
+        },
+        de: {
+            title: "Treppenhauslicht-Rechner",
+            lblCity: "Stadt & Breitengrad", hintCity: "Bestimmt die Nachtlänge pro Monat",
+            lblType: "Lampentyp", optLed: "LED-Lampe", optHal: "Halogenlampe", optInc: "Glühlampe",
+            hintLed: "Sparsam: meist 3–30 W", hintHal: "Halogen: meist 20–70 W", hintInc: "Glühlampe: meist 40–100 W",
+            lblWatts: "Leistung pro Lampe (W)", hintWatts: "Tatsächlicher Verbrauch",
+            lblCount: "Anzahl der Lampen", hintCount: "Vergleich: 1 Lampe vs. Gesamt",
+            lblCurr: "Währung", hintCurr: "Setzt typischen Strompreis",
+            tariffLbl: (s) => `Strompreis pro kWh (${s})`, hintTariff: "Arbeitspreis",
+            lblApts: "Anzahl der Wohnungen", hintApts: "Anteil pro Wohnung berechnen",
+            thMonth: "Monat", thDays: "Tage", thNight: "Nacht (Std/T)",
+            thSingleKwh: "1 Lampe (kWh)", thSingleCost: (s) => `1 Lampe (${s})`,
+            thMultiKwh: (c) => `${c} Lampen (kWh)`, thMultiCost: (c, s) => `${c} Lampen (${s})`,
+            thAptCost: "Preis pro 1 Wohnung", totalYear: "JAHRESSUMME", avgShort: "Ø",
+            months: ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
+            summary: (city, w, k1, c1, cnt, km, cm, apts, ca, sym) => `
+                <strong>Region:</strong> ${city}<br>
+                <strong>1 Lampe (${w} W):</strong> jährlich <strong>${k1} kWh</strong> (${c1} ${sym})<br>
+                <strong>${cnt} Lampen:</strong> jährlich <strong>${km} kWh</strong> (${cm} ${sym}), Ø <strong>${(cm/12).toFixed(2)} ${sym}/Mon.</strong><br>
+                <strong>Pro 1 Wohnung (von ${apts}):</strong> jährlich <strong>${ca} ${sym}</strong>, Ø <strong>${(ca/12).toFixed(2)} ${sym}/Mon.</strong>`
+        },
+        zh: {
+            title: "楼道照明电费计算器",
+            lblCity: "城市与纬度", hintCity: "决定每月的夜晚时长",
+            lblType: "灯泡类型", optLed: "LED灯", optHal: "卤素灯", optInc: "白炽灯",
+            hintLed: "节能：通常 3–30 瓦", hintHal: "卤素灯：通常 20–70 瓦", hintInc: "白炽灯：通常 40–100 瓦",
+            lblWatts: "单灯功率 (瓦/W)", hintWatts: "实际耗电功率",
+            lblCount: "灯泡数量 (盏)", hintCount: "表格对比单盏与总数量",
+            lblCurr: "计价货币", hintCurr: "自动填入参考电价",
+            tariffLbl: (s) => `每度电价 (${s}/kWh)`, hintTariff: "当地电费单价",
+            lblApts: "住户总套数 (户)", hintApts: "计算每户分摊费用",
+            thMonth: "月份", thDays: "天数", thNight: "夜间(小时/天)",
+            thSingleKwh: "1盏 (度/kWh)", thSingleCost: (s) => `1盏 (${s})`,
+            thMultiKwh: (c) => `${c}盏 (度)`, thMultiCost: (c, s) => `${c}盏 (${s})`,
+            thAptCost: "单户分摊费用", totalYear: "全年总计", avgShort: "平均",
+            months: ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"],
+            summary: (city, w, k1, c1, cnt, km, cm, apts, ca, sym) => `
+                <strong>地区：</strong> ${city}<br>
+                <strong>1盏灯 (${w} W)：</strong> 全年 <strong>${k1} 度</strong> (${sym}${c1})<br>
+                <strong>${cnt}盏灯：</strong> 全年 <strong>${km} 度</strong> (${sym}${cm})，月均 <strong>${sym}${(cm/12).toFixed(2)}/月</strong><br>
+                <strong>单户分摊 (共${apts}户)：</strong> 全年 <strong>${sym}${ca}</strong>，月均 <strong>${sym}${(ca/12).toFixed(2)}/月</strong>`
+        },
+        ja: {
+            title: "共用廊下・玄関照明 電気代計算機",
+            lblCity: "都市と緯度", hintCity: "月ごとの夜間の長さに影響します",
+            lblType: "電球の種類", optLed: "LED電球", optHal: "ハロゲン電球", optInc: "白熱電球",
+            hintLed: "省エネ：通常 3〜30 W", hintHal: "ハロゲン：通常 20〜70 W", hintInc: "白熱電球：通常 40〜100 W",
+            lblWatts: "1灯の消費電力 (W)", hintWatts: "実際の消費電力",
+            lblCount: "電球の数 (個)", hintCount: "1灯と合計の比較を表示",
+            lblCurr: "通貨", hintCurr: "一般的な電気代単価を設定",
+            tariffLbl: (s) => `1kWhあたりの単価 (${s})`, hintTariff: "電気料金単価",
+            lblApts: "総戸数 (世帯)", hintApts: "1世帯あたりの負担額を計算",
+            thMonth: "月", thDays: "日数", thNight: "夜間(時間/日)",
+            thSingleKwh: "1灯 (kWh)", thSingleCost: (s) => `1灯 (${s})`,
+            thMultiKwh: (c) => `${c}灯 (kWh)`, thMultiCost: (c, s) => `${c}灯 (${s})`,
+            thAptCost: "1世帯あたりの料金", totalYear: "年間合計", avgShort: "平均",
+            months: ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
+            summary: (city, w, k1, c1, cnt, km, cm, apts, ca, sym) => `
+                <strong>地域：</strong> ${city}<br>
+                <strong>1灯 (${w} W)：</strong> 年間 <strong>${k1} kWh</strong> (${sym}${c1})<br>
+                <strong>${cnt}灯：</strong> 年間 <strong>${km} kWh</strong> (${sym}${cm})、月平均 <strong>${sym}${(cm/12).toFixed(2)}/月</strong><br>
+                <strong>1世帯あたり (${apts}世帯中)：</strong> 年間 <strong>${sym}${ca}</strong>、月平均 <strong>${sym}${(ca/12).toFixed(2)}/月</strong>`
+        },
+        ko: {
+            title: "공동현관·복도 조명 전기요금 계산기",
+            lblCity: "도시 및 위도", hintCity: "월별 밤의 길이에 영향을 줍니다",
+            lblType: "전구 종류", optLed: "LED 전구", optHal: "할로겐 전구", optInc: "백열전구",
+            hintLed: "절전형: 보통 3~30 W", hintHal: "할로겐: 보통 20~70 W", hintInc: "백열전구: 보통 40~100 W",
+            lblWatts: "전구 1개 소비전력 (W)", hintWatts: "실제 소비전력",
+            lblCount: "전구 개수 (개)", hintCount: "1개와 전체 개수 비교",
+            lblCurr: "통화 선택", hintCurr: "기본 전기요금 단가 자동 입력",
+            tariffLbl: (s) => `1kWh당 요금 (${s})`, hintTariff: "전력량 요금 단가",
+            lblApts: "총 세대수 (세대)", hintApts: "1세대당 분담 요금 계산",
+            thMonth: "월", thDays: "일수", thNight: "밤 시간(시/일)",
+            thSingleKwh: "1개 (kWh)", thSingleCost: (s) => `1개 (${s})`,
+            thMultiKwh: (c) => `${c}개 (kWh)`, thMultiCost: (c, s) => `${c}개 (${s})`,
+            thAptCost: "1세대당 요금", totalYear: "연간 합계", avgShort: "평균",
+            months: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],
+            summary: (city, w, k1, c1, cnt, km, cm, apts, ca, sym) => `
+                <strong>지역:</strong> ${city}<br>
+                <strong>전구 1개 (${w} W):</strong> 연간 <strong>${k1} kWh</strong> (${sym}${c1})<br>
+                <strong>전구 ${cnt}개:</strong> 연간 <strong>${km} kWh</strong> (${sym}${cm}), 월평균 <strong>${sym}${(cm/12).toFixed(2)}/월</strong><br>
+                <strong>1세대당 (${apts}세대 기준):</strong> 연간 <strong>${sym}${ca}</strong>, 월평균 <strong>${sym}${(ca/12).toFixed(2)}/월</strong>`
+        }
+    };
+
+    function onLangChange() {
+        const lang = document.getElementById("langSelect").value;
+        const t = I18N[lang];
+        document.title = t.title;
+        document.getElementById("appTitle").textContent = t.title;
+        document.getElementById("lblCity").textContent = t.lblCity;
+        document.getElementById("hintCity").textContent = t.hintCity;
+        document.getElementById("lblType").textContent = t.lblType;
+        document.getElementById("optLed").textContent = t.optLed;
+        document.getElementById("optHal").textContent = t.optHal;
+        document.getElementById("optInc").textContent = t.optInc;
+        document.getElementById("lblWatts").textContent = t.lblWatts;
+        document.getElementById("hintWatts").textContent = t.hintWatts;
+        document.getElementById("lblCount").textContent = t.lblCount;
+        document.getElementById("hintCount").textContent = t.hintCount;
+        document.getElementById("lblCurr").textContent = t.lblCurr;
+        document.getElementById("hintCurr").textContent = t.hintCurr;
+        document.getElementById("hintTariff").textContent = t.hintTariff;
+        document.getElementById("lblApts").textContent = t.lblApts;
+        document.getElementById("hintApts").textContent = t.hintApts;
+        document.getElementById("thMonth").textContent = t.thMonth;
+        document.getElementById("thDays").textContent = t.thDays;
+        document.getElementById("thNight").textContent = t.thNight;
+        document.getElementById("thSingleKwh").textContent = t.thSingleKwh;
+        document.getElementById("thAptCost").textContent = t.thAptCost;
+        updateLampHint();
+        calculate();
+    }
+
+    function updateLampHint() {
+        const lang = document.getElementById("langSelect").value;
+        const t = I18N[lang];
+        const type = document.getElementById("lampType").value;
+        const hint = document.getElementById("lampHint");
+        if (type === "led") hint.textContent = t.hintLed;
+        else if (type === "halogen") hint.textContent = t.hintHal;
+        else hint.textContent = t.hintInc;
+    }
+
+    function onTypeChange() {
+        const type = document.getElementById("lampType").value;
+        const wattsInput = document.getElementById("watts");
+        if (type === "led") wattsInput.value = 30;
+        else if (type === "halogen") wattsInput.value = 50;
+        else if (type === "incandescent") wattsInput.value = 100;
+        updateLampHint();
+        calculate();
+    }
+
+    function onCurrencyChange() {
+        const curr = document.getElementById("currency").value;
+        document.getElementById("tariff").value = CURRENCY_CONFIG[curr].defaultTariff;
+        calculate();
+    }
+
+    function getNightHours(latDeg, dayOfYear) {
+        const rad = Math.PI / 180;
+        const decl = 23.44 * Math.sin(rad * (360 / 365) * (dayOfYear - 81));
+        const latRad = latDeg * rad;
+        const declRad = decl * rad;
+        let cosOmega = -Math.tan(latRad) * Math.tan(declRad);
+        if (cosOmega <= -1) return 0;
+        if (cosOmega >= 1) return 24;
+        const omega = Math.acos(cosOmega);
+        const dayLength = (2 * omega / rad) / 15;
+        return Math.max(0, 24 - dayLength - 0.58);
+    }
+
+    function calculate() {
+        const lang = document.getElementById("langSelect").value;
+        const t = I18N[lang];
+        const lat = parseFloat(document.getElementById("citySelect").value);
+        const watts = Math.max(0, parseFloat(document.getElementById("watts").value) || 0);
+        const count = Math.max(1, parseInt(document.getElementById("count").value) || 1);
+        const tariff = Math.max(0, parseFloat(document.getElementById("tariff").value) || 0);
+        const apartments = Math.max(1, parseInt(document.getElementById("apartments").value) || 1);
+
+        const curr = document.getElementById("currency").value;
+        const sym = CURRENCY_CONFIG[curr].symbol;
+
+        document.getElementById("tariffLabel").textContent = t.tariffLbl(sym);
+        document.getElementById("singleCostHeader").textContent = t.thSingleCost(sym);
+        document.getElementById("multiKwhHeader").textContent = t.thMultiKwh(count);
+        document.getElementById("multiCostHeader").textContent = t.thMultiCost(count, sym);
+
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        let totalNightHours = 0, total1Kwh = 0, total1Rub = 0, totalMultiKwh = 0, totalMultiRub = 0, totalAptRub = 0;
+
+        MONTHS_BASE.forEach((m, idx) => {
+            const nightPerDay = getNightHours(lat, m.dayOfYear);
+            const monthHours = nightPerDay * m.days;
+            const kwh1 = (watts * monthHours) / 1000;
+            const rub1 = kwh1 * tariff;
+            const kwhMulti = kwh1 * count;
+            const rubMulti = rub1 * count;
+            const rubApt = rubMulti / apartments;
+
+            totalNightHours += monthHours;
+            total1Kwh += kwh1;
+            total1Rub += rub1;
+            totalMultiKwh += kwhMulti;
+            totalMultiRub += rubMulti;
+            totalAptRub += rubApt;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${t.months[idx]}</td>
+                <td>${m.days}</td>
+                <td>${nightPerDay.toFixed(1)}</td>
+                <td>${kwh1.toFixed(2)}</td>
+                <td>${rub1.toFixed(2)} ${sym}</td>
+                <td>${kwhMulti.toFixed(2)}</td>
+                <td>${rubMulti.toFixed(2)} ${sym}</td>
+                <td>${rubApt.toFixed(2)} ${sym}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const avgNight = totalNightHours / 365;
+        const totalTr = document.createElement("tr");
+        totalTr.className = "total-row";
+        totalTr.innerHTML = `
+            <td>${t.totalYear}</td>
+            <td>365</td>
+            <td>~${avgNight.toFixed(1)} (${t.avgShort})</td>
+            <td>${total1Kwh.toFixed(2)}</td>
+            <td>${total1Rub.toFixed(2)} ${sym}</td>
+            <td>${totalMultiKwh.toFixed(2)}</td>
+            <td>${totalMultiRub.toFixed(2)} ${sym}</td>
+            <td>${totalAptRub.toFixed(2)} ${sym}</td>
+        `;
+        tbody.appendChild(totalTr);
+
+        const cityText = document.getElementById("citySelect").selectedOptions[0].text;
+        document.getElementById("summaryText").innerHTML = t.summary(
+            cityText, watts, total1Kwh.toFixed(2), total1Rub.toFixed(2),
+            count, totalMultiKwh.toFixed(2), totalMultiRub.toFixed(2),
+            apartments, totalAptRub.toFixed(2), sym
+        );
+    }
+
+    calculate();
+</script>
+</body>
+</html>
+
