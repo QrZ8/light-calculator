@@ -3,8 +3,9 @@
 Lighting calculator for entrances and homes
 # 💡 Калькулятор подъездного света | Stairwell Light Calculator
 
-[🇷🇺 Русский](#русский) | [🇬🇧 English](#english)
+Открой Сайт/Open Site: https://qrz8.github.io/light-calculator/
 
+[🇷🇺 Русский](#русский) | [🇬🇧 English](#english)
 ---
 <a name="русский"></a>
 ## 🇷🇺 Русский
