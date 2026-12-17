@@ -155,36 +155,7 @@
     <div class="grid">
         <div class="field">
             <label for="citySelect" id="lblCity">Город и географическая широта</label>
-            <select id="citySelect" onchange="calculate()">
-                <optgroup label="Северное полушарие (Арктика → Экватор)">
-                    <option value="78.2">Шпицберген / о. Элсмир / мыс Челюскин (78.2° с.ш.)</option>
-                    <option value="68.9">Мурманск / Тромсё / Уткиагвик (68.9° с.ш.)</option>
-                    <option value="64.5">Архангельск / Рейкьявик / Фэрбанкс (64.5° с.ш.)</option>
-                    <option value="59.9">Санкт-Петербург / Осло / Анкоридж (59.9° с.ш.)</option>
-                    <option value="56.8">Екатеринбург / Копенгаген / Ситка (56.8° с.ш.)</option>
-                    <option value="55.8">Москва / Казань / Глазго (55.8° с.ш.)</option>
-                    <option value="55.0">Новосибирск / Омск / Ньюкасл (55.0° с.ш.)</option>
-                    <option value="53.3" selected>Барнаул / Гамбург / Эдмонтон (53.3° с.ш.)</option>
-                    <option value="51.7">Воронеж / Лондон / Калгари (51.7° с.ш.)</option>
-                    <option value="47.2">Ростов-на-Дону / Париж / Сиэтл (47.2° с.ш.)</option>
-                    <option value="45.0">Краснодар / Милан / Монреаль (45.0° с.ш.)</option>
-                    <option value="43.6">Сочи / Владивосток / Торонто (43.6° с.ш.)</option>
-                    <option value="35.7">Токио / Тегеран / Лос-Анджелес (35.7° с.ш.)</option>
-                    <option value="30.0">Каир / Шанхай / Новый Орлеан (30.0° с.ш.)</option>
-                    <option value="19.4">Мехико / Мумбаи / Дакар (19.4° с.ш.)</option>
-                </optgroup>
-                <optgroup label="Экватор">
-                    <option value="1.3">Сингапур / Найроби / Кито (0°–1.3°)</option>
-                </optgroup>
-                <optgroup label="Южное полушарие (Экватор → Антарктида)">
-                    <option value="-12.0">Лима / Дарвин / Луанда (12.0° ю.ш.)</option>
-                    <option value="-23.5">Сан-Паулу / Виндхук / Алис-Спрингс (23.5° ю.ш.)</option>
-                    <option value="-33.9">Кейптаун / Сидней / Сантьяго (33.9° ю.ш.)</option>
-                    <option value="-41.3">Веллингтон / Пуэрто-Монт / Барилоче (41.3° ю.ш.)</option>
-                    <option value="-54.8">Ушуая / Пунта-Аренас / о. Южная Георгия (54.8° ю.ш.)</option>
-                    <option value="-64.8">Антарктида (ст. Восток / Беллинсгаузен / Мак-Мердо, 64.8°–78° ю.ш.)</option>
-                </optgroup>
-            </select>
+            <select id="citySelect" onchange="calculate()"></select>
             <span class="hint" id="hintCity">Влияет на длительность ночи по месяцам</span>
         </div>
 
@@ -212,12 +183,7 @@
 
         <div class="field">
             <label for="currency" id="lblCurr">Валюта расчета</label>
-            <select id="currency" onchange="onCurrencyChange()">
-                <option value="RUB" selected>Рубль (₽)</option>
-                <option value="USD">Доллар США ($)</option>
-                <option value="EUR">Евро (€)</option>
-                <option value="CNY">Китайский юань (¥)</option>
-            </select>
+            <select id="currency" onchange="onCurrencyChange()"></select>
             <span class="hint" id="hintCurr">Подставляет типовой тариф</span>
         </div>
 
@@ -399,6 +365,84 @@
         }
     };
 
+    const CURRENCY_NAMES = {
+        ru: { RUB: "Рубль (₽)", USD: "Доллар США ($)", EUR: "Евро (€)", CNY: "Китайский юань (¥)" },
+        en: { RUB: "Russian Ruble (₽)", USD: "US Dollar ($)", EUR: "Euro (€)", CNY: "Chinese Yuan (¥)" },
+        de: { RUB: "Russischer Rubel (₽)", USD: "US-Dollar ($)", EUR: "Euro (€)", CNY: "Chinesischer Yuan (¥)" },
+        zh: { RUB: "俄罗斯卢布 (₽)", USD: "美元 ($)", EUR: "欧元 (€)", CNY: "人民币 (¥)" },
+        ja: { RUB: "ロシアルーブル (₽)", USD: "米ドル ($)", EUR: "ユーロ (€)", CNY: "中国人民元 (¥)" },
+        ko: { RUB: "러시아 루블 (₽)", USD: "미국 달러 ($)", EUR: "유로 (€)", CNY: "중국 위안 (¥)" }
+    };
+
+    const CITIES_DATA = [
+        {
+            group: { ru: "Северное полушарие (Арктика → Экватор)", en: "Northern Hemisphere (Arctic → Equator)", de: "Nordhalbkugel (Arktis → Äquator)", zh: "北半球（北极 → 赤道）", ja: "北半球（北極 → 赤道）", ko: "북반구 (북극 → 적도)" },
+            items: [
+                { lat: "78.2", ru: "Шпицберген / о. Элсмир / мыс Челюскин (78.2° с.ш.)", en: "Svalbard / Ellesmere Island / Cape Chelyuskin (78.2° N)", de: "Spitzbergen / Ellesmere-Insel / Kap Tscheljuskin (78.2° N)", zh: "斯瓦尔巴群岛 / 埃尔斯米尔岛 / 切柳斯金角 (78.2° N)", ja: "スヴァールバル諸島 / エルズミーア島 / チェリュスキン岬 (78.2° N)", ko: "스발바르 제도 / 엘즈미어 섬 / 첼류스킨 곶 (78.2° N)" },
+                { lat: "68.9", ru: "Мурманск / Тромсё / Уткиагвик (68.9° с.ш.)", en: "Murmansk / Tromsø / Utqiaġvik (68.9° N)", de: "Murmansk / Tromsø / Utqiaġvik (68.9° N)", zh: "摩尔曼斯克 / 特罗姆瑟 / 乌特恰维克 (68.9° N)", ja: "ムルマンスク / トロムソ / ウトキアグヴィク (68.9° N)", ko: "무르만스크 / 트롬쇠 / 우트키아그빅 (68.9° N)" },
+                { lat: "64.5", ru: "Архангельск / Рейкьявик / Фэрбанкс (64.5° с.ш.)", en: "Arkhangelsk / Reykjavik / Fairbanks (64.5° N)", de: "Archangelsk / Reykjavik / Fairbanks (64.5° N)", zh: "阿尔汉格尔斯克 / 雷克雅未克 / 费尔班克斯 (64.5° N)", ja: "アルハンゲリスク / レイキャビク / フェアバンクス (64.5° N)", ko: "아르한겔스크 / 레이캬비크 / 페어뱅크스 (64.5° N)" },
+                { lat: "59.9", ru: "Санкт-Петербург / Осло / Анкоридж (59.9° с.ш.)", en: "Saint Petersburg / Oslo / Anchorage (59.9° N)", de: "Sankt Petersburg / Oslo / Anchorage (59.9° N)", zh: "圣彼得堡 / 奥斯陆 / 安克雷奇 (59.9° N)", ja: "サンクトペテルブルク / オスロ / アンカレッジ (59.9° N)", ko: "상트페테르부르크 / 오슬로 / 앵커리지 (59.9° N)" },
+                { lat: "56.8", ru: "Екатеринбург / Копенгаген / Ситка (56.8° с.ш.)", en: "Yekaterinburg / Copenhagen / Sitka (56.8° N)", de: "Jekaterinburg / Kopenhagen / Sitka (56.8° N)", zh: "叶卡捷琳堡 / 哥本哈根 / 锡特卡 (56.8° N)", ja: "エカテリンブルク / コペンハーゲン / シトカ (56.8° N)", ko: "예카테린부르크 / 코펜하겐 / 싯카 (56.8° N)" },
+                { lat: "55.8", ru: "Москва / Казань / Глазго (55.8° с.ш.)", en: "Moscow / Kazan / Glasgow (55.8° N)", de: "Moskau / Kasan / Glasgow (55.8° N)", zh: "莫斯科 / 喀山 / 格拉斯哥 (55.8° N)", ja: "モスクワ / カザン / グラスゴー (55.8° N)", ko: "모스크바 / 카잔 / 글래스고 (55.8° N)" },
+                { lat: "55.0", ru: "Новосибирск / Омск / Ньюкасл (55.0° с.ш.)", en: "Novosibirsk / Omsk / Newcastle (55.0° N)", de: "Nowosibirsk / Omsk / Newcastle (55.0° N)", zh: "新西伯利亚 / 鄂木斯克 / 纽卡斯尔 (55.0° N)", ja: "ノヴォシビルスク / オムスク / ニューカッスル (55.0° N)", ko: "노보시비르스크 / 옴스크 / 뉴캐슬 (55.0° N)" },
+                { lat: "53.3", default: true, ru: "Барнаул / Гамбург / Эдмонтон (53.3° с.ш.)", en: "Barnaul / Hamburg / Edmonton (53.3° N)", de: "Barnaul / Hamburg / Edmonton (53.3° N)", zh: "巴尔瑙尔 / 汉堡 / 埃德蒙顿 (53.3° N)", ja: "バルナウル / ハンブルク / エドモントン (53.3° N)", ko: "바르나울 / 함부르크 / 에드먼턴 (53.3° N)" },
+                { lat: "51.7", ru: "Воронеж / Лондон / Калгари (51.7° с.ш.)", en: "Voronezh / London / Calgary (51.7° N)", de: "Woronesch / London / Calgary (51.7° N)", zh: "沃罗涅日 / 伦敦 / 卡尔加里 (51.7° N)", ja: "ヴォロネジ / ロンドン / カルガリー (51.7° N)", ko: "보로네시 / 런던 / 캘거리 (51.7° N)" },
+                { lat: "47.2", ru: "Ростов-на-Дону / Париж / Сиэтл (47.2° с.ш.)", en: "Rostov-on-Don / Paris / Seattle (47.2° N)", de: "Rostow am Don / Paris / Seattle (47.2° N)", zh: "顿河畔罗斯托夫 / 巴黎 / 西雅图 (47.2° N)", ja: "ロストフ・ナ・ドヌ / パリ / シアトル (47.2° N)", ko: "로스토프나도누 / 파리 / 시애틀 (47.2° N)" },
+                { lat: "45.0", ru: "Краснодар / Милан / Монреаль (45.0° с.ш.)", en: "Krasnodar / Milan / Montreal (45.0° N)", de: "Krasnodar / Mailand / Montreal (45.0° N)", zh: "克拉斯诺达尔 / 米兰 / 蒙特利尔 (45.0° N)", ja: "クラスノダール / ミラノ / モントリオール (45.0° N)", ko: "크라스노다르 / 밀라노 / 몬트리올 (45.0° N)" },
+                { lat: "43.6", ru: "Сочи / Владивосток / Торонто (43.6° с.ш.)", en: "Sochi / Vladivostok / Toronto (43.6° N)", de: "Sotschi / Wladiwostok / Toronto (43.6° N)", zh: "索契 / 符拉迪沃斯托克 / 多伦多 (43.6° N)", ja: "ソチ / ウラジオストク / トロント (43.6° N)", ko: "소치 / 블라디보스토크 / 토론토 (43.6° N)" },
+                { lat: "35.7", ru: "Токио / Тегеран / Лос-Анджелес (35.7° с.ш.)", en: "Tokyo / Tehran / Los Angeles (35.7° N)", de: "Tokio / Teheran / Los Angeles (35.7° N)", zh: "东京 / 德黑兰 / 洛杉矶 (35.7° N)", ja: "東京 / テヘラン / ロサンゼルス (35.7° N)", ko: "도쿄 / 테헤란 / 로스앤젤레스 (35.7° N)" },
+                { lat: "30.0", ru: "Каир / Шанхай / Новый Орлеан (30.0° с.ш.)", en: "Cairo / Shanghai / New Orleans (30.0° N)", de: "Kairo / Shanghai / New Orleans (30.0° N)", zh: "开罗 / 上海 / 新奥尔良 (30.0° N)", ja: "カイロ / 上海 / ニューオーリンズ (30.0° N)", ko: "카이로 / 상하이 / 뉴올리언스 (30.0° N)" },
+                { lat: "19.4", ru: "Мехико / Мумбаи / Дакар (19.4° с.ш.)", en: "Mexico City / Mumbai / Dakar (19.4° N)", de: "Mexiko-Stadt / Mumbai / Dakar (19.4° N)", zh: "墨西哥城 / 孟买 / 达喀尔 (19.4° N)", ja: "メキシコシティ / ムンバイ / ダカール (19.4° N)", ko: "멕시코시티 / 뭄바이 / 다카르 (19.4° N)" }
+            ]
+        },
+        {
+            group: { ru: "Экватор", en: "Equator", de: "Äquator", zh: "赤道", ja: "赤道", ko: "적도" },
+            items: [
+                { lat: "1.3", ru: "Сингапур / Найроби / Кито (0°–1.3°)", en: "Singapore / Nairobi / Quito (0°–1.3°)", de: "Singapur / Nairobi / Quito (0°–1.3°)", zh: "新加坡 / 内罗毕 / 基多 (0°–1.3°)", ja: "シンガポール / ナイロビ / キト (0°–1.3°)", ko: "싱가포르 / 나이로비 / 키토 (0°–1.3°)" }
+            ]
+        },
+        {
+            group: { ru: "Южное полушарие (Экватор → Антарктида)", en: "Southern Hemisphere (Equator → Antarctica)", de: "Südhalbkugel (Äquator → Antarktis)", zh: "南半球（赤道 → 南极洲）", ja: "南半球（赤道 → 南極）", ko: "남반구 (적도 → 남극)" },
+            items: [
+                { lat: "-12.0", ru: "Лима / Дарвин / Луанда (12.0° ю.ш.)", en: "Lima / Darwin / Luanda (12.0° S)", de: "Lima / Darwin / Luanda (12.0° S)", zh: "利马 / 达尔文 / 罗安达 (12.0° S)", ja: "リマ / ダーウィン / ルアンダ (12.0° S)", ko: "리마 / 다윈 / 루안다 (12.0° S)" },
+                { lat: "-23.5", ru: "Сан-Паулу / Виндхук / Алис-Спрингс (23.5° ю.ш.)", en: "São Paulo / Windhoek / Alice Springs (23.5° S)", de: "São Paulo / Windhoek / Alice Springs (23.5° S)", zh: "圣保罗 / 温得和克 / 爱丽丝泉 (23.5° S)", ja: "サンパウロ / ウィントフック / アリススプリングス (23.5° S)", ko: "상파울루 / 빈트후크 / 앨리스스프링스 (23.5° S)" },
+                { lat: "-33.9", ru: "Кейптаун / Сидней / Сантьяго (33.9° ю.ш.)", en: "Cape Town / Sydney / Santiago (33.9° S)", de: "Kapstadt / Sydney / Santiago (33.9° S)", zh: "开普敦 / 悉尼 / 圣地亚哥 (33.9° S)", ja: "ケープタウン / シドニー / サンティアゴ (33.9° S)", ko: "케이프타운 / 시드니 / 산티아고 (33.9° S)" },
+                { lat: "-41.3", ru: "Веллингтон / Пуэрто-Монт / Барилоче (41.3° ю.ш.)", en: "Wellington / Puerto Montt / Bariloche (41.3° S)", de: "Wellington / Puerto Montt / Bariloche (41.3° S)", zh: "惠灵顿 / 蒙特港 / 巴里洛切 (41.3° S)", ja: "ウェリントン / プエルトモント / バリローチェ (41.3° S)", ko: "웰링턴 / 푸에르토몬트 / 바릴로체 (41.3° S)" },
+                { lat: "-54.8", ru: "Ушуая / Пунта-Аренас / о. Южная Георгия (54.8° ю.ш.)", en: "Ushuaia / Punta Arenas / South Georgia (54.8° S)", de: "Ushuaia / Punta Arenas / Südgeorgien (54.8° S)", zh: "乌斯怀亚 / 蓬塔阿雷纳斯 / 南乔治亚岛 (54.8° S)", ja: "ウシュアイア / プンタアレナス / サウスジョージア島 (54.8° S)", ko: "우수아이아 / 푼타아레나스 / 사우스조지아 섬 (54.8° S)" },
+                { lat: "-64.8", ru: "Антарктида (ст. Восток / Беллинсгаузен / Мак-Мердо, 64.8°–78° ю.ш.)", en: "Antarctica (Vostok / Bellingshausen / McMurdo, 64.8°–78° S)", de: "Antarktis (Wostok / Bellingshausen / McMurdo, 64.8°–78° S)", zh: "南极洲（东方站 / 别林斯高晋站 / 麦克默多站，64.8°–78° S）", ja: "南極（ボストーク基地 / ベリングスハウゼン基地 / マクマード基地, 64.8°–78° S）", ko: "남극 (보스토크 기지 / 벨링스하우젠 기지 / 맥머도 기지, 64.8°–78° S)" }
+            ]
+        }
+    ];
+
+    function renderSelects(lang) {
+        const citySelect = document.getElementById("citySelect");
+        const prevLat = citySelect.value;
+        citySelect.innerHTML = "";
+        CITIES_DATA.forEach(grp => {
+            const og = document.createElement("optgroup");
+            og.label = grp.group[lang];
+            grp.items.forEach(item => {
+                const opt = document.createElement("option");
+                opt.value = item.lat;
+                opt.textContent = item[lang];
+                if (prevLat ? item.lat === prevLat : item.default) opt.selected = true;
+                og.appendChild(opt);
+            });
+            citySelect.appendChild(og);
+        });
+
+        const currSelect = document.getElementById("currency");
+        const prevCurr = currSelect.value || "RUB";
+        currSelect.innerHTML = "";
+        Object.keys(CURRENCY_CONFIG).forEach(code => {
+            const opt = document.createElement("option");
+            opt.value = code;
+            opt.textContent = CURRENCY_NAMES[lang][code];
+            if (code === prevCurr) opt.selected = true;
+            currSelect.appendChild(opt);
+        });
+    }
+    
     function onLangChange() {
         const lang = document.getElementById("langSelect").value;
         const t = I18N[lang];
@@ -424,6 +468,7 @@
         document.getElementById("thNight").textContent = t.thNight;
         document.getElementById("thSingleKwh").textContent = t.thSingleKwh;
         document.getElementById("thAptCost").textContent = t.thAptCost;
+        renderSelects(lang);
         updateLampHint();
         calculate();
     }
@@ -541,7 +586,8 @@
             apartments, totalAptRub.toFixed(2), sym
         );
     }
-
+    
+    renderSelects("ru");
     calculate();
 </script>
 </body>
