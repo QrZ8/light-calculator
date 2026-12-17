@@ -1,3 +1,4 @@
+
 # light-calculator
 Lighting calculator for entrances and homes
 # 💡 Калькулятор подъездного света | Stairwell Light Calculator
@@ -10,6 +11,8 @@ Lighting calculator for entrances and homes
 
 ### О проекте
 **Калькулятор подъездного света** — инструмент для расчета энергопотребления, затрат на электроэнергию и окупаемости модернизации освещения в подъездах многоквартирных домов (например, при переходе с ламп накаливания на светодиодные светильники с датчиками движения).
+
+<img width="900" height="874" alt="2026-12-17_20-41-39" src="https://github.com/user-attachments/assets/d88e66de-cf87-4a0e-ab77-d275fb5aea32" />
 
 ### ✨ Основные возможности
 * Расчет суточного, месячного и годового потребления электроэнергии (в кВт·ч).
@@ -53,6 +56,8 @@ cd stairwell-light-calculator
 
 ### About the Project
 **Stairwell Light Calculator** is a tool designed to calculate energy consumption, electricity costs, and the payback period for upgrading lighting in apartment building stairwells (e.g., switching from incandescent bulbs to LED fixtures with motion sensors).
+
+<img width="912" height="865" alt="2026-12-17_21-41-13" src="https://github.com/user-attachments/assets/decb7fc1-d389-4d4a-8a2c-9f70124433eb" />
 
 ### ✨ Key Features
 * Calculation of daily, monthly, and annual electricity consumption (in kWh).
